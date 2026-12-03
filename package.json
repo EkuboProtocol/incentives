@@ -19,6 +19,7 @@
     "generate-drop": "bun src/generateDrop.ts",
     "generate-staker-rewards-drop": "bun src/generate-staker-rewards-drop.ts",
     "fund-drops": "bun src/fundDrops.ts",
+    "check-database-tls": "bun src/checkDatabaseTls.ts",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
     "lint": "bun scripts/lint.ts",

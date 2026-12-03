@@ -53,6 +53,11 @@ The workflow can be triggered manually via GitHub Actions. It will automatically
 - `sync-btcfi` - Syncs BTC-Fi campaign data
 - `generate-drop` - Generates merkle drops from computed rewards
 - `fund-drops` - Funds deployed airdrop contracts
+- `check-database-tls` - Read-only check that the database connection verifies (also the `Check database TLS` workflow)
+
+## Database TLS
+
+Every script connects through `connectPostgres` (`src/util/postgres.ts`), which verifies the server certificate against `certs/ekubo-db-nyc1-ca.crt` and the host name in `PGHOST`, like `sslmode=verify-full`. There is no plaintext fallback, and `PGSSLMODE` is ignored. The file is the public CA of the DigitalOcean project hosting `ekubo-db-nyc1` (`doctl databases get-ca <cluster id>`); set `PGSSLROOTCERT` to a file path to use another CA.
 
 ## Development
 

@@ -17,9 +17,9 @@ jobs:
 
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: latest
+          bun-version: 1.4.5
 
-      - run: bun install
+      - run: bun ci
 
       - name: Generate drop
         env:
@@ -27,7 +27,5 @@ jobs:
           PGPORT: ${{ secrets.POSTGRES_PORT }}
           PGUSER: ${{ secrets.POSTGRES_USERNAME }}
           PGPASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
-          PGSSLMODE: require
-          NODE_TLS_REJECT_UNAUTHORIZED: 0
           PGDATABASE: ${{ secrets.POSTGRES_DATABASE }}
         run: bun generate-drop

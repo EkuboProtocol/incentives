@@ -50,9 +50,9 @@ jobs:
 
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: latest
+          bun-version: 1.4.5
 
-      - run: bun install
+      - run: bun ci
 
       - name: Generate staker rewards drop
         env:
@@ -61,8 +61,6 @@ jobs:
           PGDATABASE: ${{ secrets.POSTGRES_DATABASE }}
           PGUSER: ${{ secrets.POSTGRES_USERNAME }}
           PGPASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
-          PGSSLMODE: require
-          NODE_TLS_REJECT_UNAUTHORIZED: 0
           ACCOUNT_ADDRESS: ${{ secrets.DEPLOYMENT_ACCOUNT_ADDRESS }}
           PRIVATE_KEY: ${{ secrets.DEPLOYMENT_PRIVATE_KEY }}
           NODE_URL: ${{ secrets.DEPLOYMENT_NODE_URL }}
