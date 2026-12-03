@@ -1,0 +1,45 @@
+name: Check database TLS
+
+# Read-only. Proves the jobs reach the database only over a verified TLS
+# connection: once with the bundled CA, which must succeed, and once with a
+# freshly generated CA, which must be rejected.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    name: Run
+    env:
+      PGHOST: ${{ secrets.POSTGRES_HOST }}
+      PGPORT: ${{ secrets.POSTGRES_PORT }}
+      PGDATABASE: ${{ secrets.POSTGRES_DATABASE }}
+      PGUSER: ${{ secrets.POSTGRES_USERNAME }}
+      PGPASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+
+      - run: bun ci
+
+      - name: Connect with the bundled CA
+        run: bun check-database-tls
+
+      - name: Connect with a wrong CA (must fail)
+        run: |
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj /CN=wrong-ca \
+            -keyout "$RUNNER_TEMP/wrong-ca.key" -out "$RUNNER_TEMP/wrong-ca.crt"
+          if PGSSLROOTCERT="$RUNNER_TEMP/wrong-ca.crt" bun check-database-tls 2> "$RUNNER_TEMP/err.log"; then
+            echo "::error::Connected despite a wrong CA"
+            exit 1
+          fi
+          grep -m1 -i "certificate" "$RUNNER_TEMP/err.log"
+          echo "Rejected as expected"

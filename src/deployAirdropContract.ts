@@ -1,6 +1,7 @@
 import { Account, RpcProvider } from "starknet";
 import TelegramBot from "node-telegram-bot-api";
 import postgres from "postgres";
+import { connectPostgres } from "./util/postgres.js";
 import {
   DEPLOY_DETAILS,
   getNodeUrls,
@@ -149,8 +150,7 @@ async function sendTelegramMessage(
   });
 }
 
-const sql = postgres({
-  ssl: "prefer",
+const sql = connectPostgres({
   types: { bigint: postgres.BigInt },
 });
 

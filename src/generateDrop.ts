@@ -2,7 +2,7 @@ import { Allocation } from "./util/airdrop.js";
 import { generateAndInsertDrop } from "./util/generateAndInsertDrop.js";
 import postgres from "postgres";
 import { EVM_AIRDROP_CONTRACT_OPTIONS } from "./util/evmAirdropContract.js";
-import { NUMERIC_INTEGER_TYPE } from "./util/postgres.js";
+import { NUMERIC_INTEGER_TYPE, connectPostgres } from "./util/postgres.js";
 import { STARKNET_AIRDROP_CONTRACT_OPTIONS } from "./util/starknetAirdropContract.js";
 
 const AIRDROP_CONTRACT_OPTIONS_BY_CHAIN_ID = {
@@ -10,8 +10,7 @@ const AIRDROP_CONTRACT_OPTIONS_BY_CHAIN_ID = {
   ["1"]: EVM_AIRDROP_CONTRACT_OPTIONS,
 };
 
-const sql = postgres({
-  ssl: "prefer",
+const sql = connectPostgres({
   types: { bigint: postgres.BigInt, numeric: NUMERIC_INTEGER_TYPE },
 });
 

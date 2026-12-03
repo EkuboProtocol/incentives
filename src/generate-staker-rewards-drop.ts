@@ -8,7 +8,7 @@ import {
 } from "./util/rpcRetry.js";
 import { generateAndInsertClaimsDrop } from "./util/generateAndInsertDrop.js";
 import { Claim } from "./util/airdrop.js";
-import { NUMERIC_INTEGER_TYPE } from "./util/postgres.js";
+import { NUMERIC_INTEGER_TYPE, connectPostgres } from "./util/postgres.js";
 import { STARKNET_AIRDROP_CONTRACT_OPTIONS } from "./util/starknetAirdropContract.js";
 
 const DEFAULT_CHAIN_ID = 23448594291968334n;
@@ -78,8 +78,7 @@ if (!accountAddress || !privateKey) {
   throw new Error("Missing ACCOUNT_ADDRESS or PRIVATE_KEY");
 }
 
-const sql = postgres({
-  ssl: "prefer",
+const sql = connectPostgres({
   types: {
     bigint: postgres.BigInt,
     numeric: NUMERIC_INTEGER_TYPE,

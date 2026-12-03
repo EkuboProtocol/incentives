@@ -1,4 +1,5 @@
 import postgres from "postgres";
+import { connectPostgres } from "./util/postgres.js";
 import {
   checksumAddress,
   createWalletClient,
@@ -47,8 +48,7 @@ const chainId = await walletClient.getChainId();
 
 console.log(`Funding drops for chain ID ${chainId}`);
 
-const sql = postgres({
-  ssl: "prefer",
+const sql = connectPostgres({
   types: { bigint: postgres.BigInt },
 });
 
