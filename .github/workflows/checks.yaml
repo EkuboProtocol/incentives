@@ -20,26 +20,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.5
 
       - run: bun ci
 
-      # Every step runs even when an earlier one fails, so one push reports
-      # every kind of problem at once.
-      - name: Format
-        run: bun run format:check
-
-      - name: Lint
-        if: ${{ !cancelled() }}
-        run: bun run lint
-
-      - name: Type check
-        if: ${{ !cancelled() }}
-        run: bun run typecheck
-
-      - name: Unit tests
-        if: ${{ !cancelled() }}
-        run: bun run test
+      # Independent checks report all failures on the same runner.
+      - parallel:
+          - name: Format
+            run: bun run format:check
+          - name: Lint
+            run: bun run lint
+          - name: Type check
+            run: bun run typecheck
+          - name: Unit tests
+            run: bun run test

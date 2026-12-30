@@ -1,4 +1,4 @@
-import { describe, expect, it } from "bun:test";
+import { describe, expect, it, vi } from "bun:test";
 import { withEndpointFailover, withRpcRetry } from "./rpcRetry.js";
 
 function transientError(): Error {
@@ -60,15 +60,26 @@ describe(withEndpointFailover, () => {
 });
 
 describe(withRpcRetry, () => {
-  it("succeeds after transient failures", async () => {
-    let calls = 0;
-    const result = await withRpcRetry(async () => {
-      calls += 1;
-      if (calls < 3) throw transientError();
-      return "ok";
-    });
-    expect(result).toBe("ok");
-    expect(calls).toBe(3);
+  it("waits two then four seconds after transient failures", async () => {
+    vi.useFakeTimers({ now: 0 });
+    try {
+      const calls: number[] = [];
+      const result = withRpcRetry(async () => {
+        calls.push(Date.now());
+        if (calls.length < 3) throw transientError();
+        return "ok";
+      });
+      // Run each backoff as soon as the failed operation schedules it.
+      for (let retry = 0; retry < 2; retry++) {
+        await Promise.resolve();
+        vi.advanceTimersToNextTimer();
+        await Promise.resolve();
+      }
+      expect(calls).toEqual([0, 2_000, 6_000]);
+      expect(await result).toBe("ok");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("rethrows non-transient errors immediately", async () => {
